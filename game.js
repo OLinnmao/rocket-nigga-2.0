@@ -721,34 +721,34 @@ function animar() {
         direcao.set(0, 0, 0);
 
 
-        // Movimentação horizontal
-
-        if (
-
-            teclas['w'] ||
-
-            teclas['arrowup']
-
-        ) {
-
-            direcao.z -= 1;
-
-        }
+// ==================================================
+// MOVIMENTAÇÃO PARA FRENTE E PARA TRÁS
+// ==================================================
 
 
-        if (
+if (
+    teclas['w'] ||
+    teclas['arrowup']
+) {
 
-            teclas['s'] ||
 
-            teclas['arrowdown']
+    direcao.z = 1;
 
-        ) {
 
-            direcao.z += 1;
+}
 
-        }
 
-        // ==================================================
+if (
+    teclas['s'] ||
+    teclas['arrowdown']
+) {
+
+
+    direcao.z = -1;
+
+}
+
+// ==================================================
 // GRAVIDADE E MOVIMENTO VERTICAL
 // ==================================================
 
@@ -787,32 +787,39 @@ if (personagem.position.y <= alturaChao) {
 }
 
 
-        // Movimentação lateral
-
-        if (
-
-            teclas['a'] ||
-
-            teclas['arrowleft']
-
-        ) {
-
-            direcao.x -= 1;
-
-        }
+       // ==================================================
+// ROTAÇÃO DO PERSONAGEM
+// ==================================================
 
 
-        if (
+// Velocidade de rotação
+const velocidadeRotacao = 2.5;
 
-            teclas['d'] ||
 
-            teclas['arrowright']
+// Girar para esquerda
+if (
+    teclas['a'] ||
+    teclas['arrowleft']
+) {
 
-        ) {
 
-            direcao.x += 1;
+    personagem.rotation.y += velocidadeRotacao * delta;
 
-        }
+
+}
+
+
+// Girar para direita
+if (
+    teclas['d'] ||
+    teclas['arrowright']
+) {
+
+
+    personagem.rotation.y -= velocidadeRotacao * delta;
+
+
+}
 
 
         // Verificar se existe movimento
@@ -970,3 +977,84 @@ window.addEventListener('resize', function () {
     );
 
 });
+
+// ==================================================
+// MOVIMENTO COM COLISÃO
+// ==================================================
+
+
+if (direcao.lengthSq() > 0) {
+
+
+    // Normalizar direção
+    direcao.normalize();
+
+
+    // Criar direção baseada na orientação do personagem
+    const direcaoMovimento = new THREE.Vector3(
+        0,
+        0,
+        direcao.z
+    );
+
+
+    // Aplicar rotação do personagem
+    direcaoMovimento.applyQuaternion(
+        personagem.quaternion
+    );
+
+
+    // Calcular deslocamento
+    const movimentoX =
+        direcaoMovimento.x * velocidade * delta;
+
+
+    const movimentoZ =
+        direcaoMovimento.z * velocidade * delta;
+
+
+    // ==============================================
+    // TESTAR MOVIMENTO NO EIXO X
+    // ==============================================
+
+
+    const novaPosicaoX =
+        personagem.position.x + movimentoX;
+
+
+    if (!verificarColisao(
+        novaPosicaoX,
+        personagem.position.y,
+        personagem.position.z
+    )) {
+
+
+        personagem.position.x = novaPosicaoX;
+
+
+    }
+
+
+    // ==============================================
+    // TESTAR MOVIMENTO NO EIXO Z
+    // ==============================================
+
+
+    const novaPosicaoZ =
+        personagem.position.z + movimentoZ;
+
+
+    if (!verificarColisao(
+        personagem.position.x,
+        personagem.position.y,
+        novaPosicaoZ
+    )) {
+
+
+        personagem.position.z = novaPosicaoZ;
+
+
+    }
+
+
+}
